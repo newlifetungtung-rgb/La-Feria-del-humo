@@ -46,14 +46,14 @@ button:focus-visible{outline:4px dashed var(--tinta);outline-offset:3px}
 </header>
 <section class="panel" id="entrar"><input id="usuario" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" maxlength="20"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><button id="login">Entrar</button><button id="registro">Crear cuenta</button></section>
 <section class="panel" id="cuenta" hidden><strong id="saldo"></strong><button id="salir">Salir</button></section>
-<section class="panel" id="owner" hidden><h2>Banco Central del Humo</h2><div id="usuarios" class="fila"></div></section>
+<section class="panel" id="owner" hidden><h2>Banco Central del Humo</h2><div id="precios" class="fila"></div><div id="usuarios" class="fila"></div></section>
 <main id="puestos"></main>
 <footer><p>Esto no es consejo financiero. Ni siquiera es un consejo.</p></footer>
 <div id="aviso" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Completá con los datos de tu proyecto (Project Settings > API). Usá la clave anon, NUNCA la service_role.
-const URL_SB="https://ktlknazqbjngsfkrmjmi.supabase.co", CLAVE="sb_publishable_6kkOX2XGVoyhW5KBqXfeDw_LoJUCll-";
+const URL_SB="https://TU-PROYECTO.supabase.co", CLAVE="TU_CLAVE_ANON";
 const $=id=>document.getElementById(id);
 const fmt=v=>"H$"+Number(v).toLocaleString("es-UY",{maximumFractionDigits:2});
 let db,reloj,usuario=null;
@@ -89,6 +89,16 @@ async function cargar(){
   a.querySelector(".tengo").textContent=q?`Tenés ${q.toLocaleString("es-UY")}, si vendés cobrás ${fmt(m.plata*q/(Number(m.stock)+q))}`:"No tenés ninguna";
  });
  $("cinta").textContent=ms.map(m=>`$${m.id} ${fmt(m.plata/m.stock)}`).join("     ")+"     Última hora: el billete sigue siendo falso";
+ if(yo?.es_owner&&!$("precios").children.length){
+  $("precios").replaceChildren(...ms.map(m=>{
+   const f=nodo("div");f.className="fila";
+   const i=nodo("input");i.type="number";i.min="1";i.max="90";i.value="20";i.setAttribute("aria-label","Porcentaje para "+m.nombre);
+   const sube=nodo("button","Subir %"),baja=nodo("button","Bajar %");
+   const mover=s=>accion("mover_precio",{p_moneda:m.id,p_pct:s*Math.abs(Number(i.value))},m.nombre+": precio manipulado con éxito");
+   sube.onclick=()=>mover(1);baja.onclick=()=>mover(-1);
+   f.append(nodo("strong",m.nombre),i,sube,baja);return f;
+  }));
+ }
  if(yo?.es_owner&&!$("usuarios").contains(document.activeElement)){
   $("usuarios").replaceChildren(...perfiles.map(u=>{
    const f=nodo("div");f.className="fila";
@@ -108,7 +118,7 @@ else{
  const cred=()=>{const u=$("usuario").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u)){avisar("Usuario: de 3 a 20 letras, números o _");return null}return{email:u+"@feriadelhumo.app",password:$("clave").value}};
  $("login").onclick=async()=>{const c=cred();if(!c)return;const{error}=await db.auth.signInWithPassword(c);if(error)avisar("Usuario o contraseña incorrectos")};
  $("registro").onclick=async()=>{const c=cred();if(!c)return;const{data,error}=await db.auth.signUp(c);avisar(error?(error.code==="user_already_exists"?"Ese usuario ya existe":error.message):data.session?"Cuenta creada":"Desactivá Confirm email en Supabase")};
- $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren()};
+ $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren();$("precios").replaceChildren()};
  db.auth.onAuthStateChange((_,s)=>{usuario=s?.user||null;setTimeout(cargar,0)});
  db.channel("m").on("postgres_changes",{event:"*",schema:"public",table:"monedas"},cargar).subscribe();
 }
