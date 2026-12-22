@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Feria del Humo</title>
+<meta name="claude:search" content="Catálogo paródico de memecoins inventadas, con precios que se mueven y un botón para comprar de mentira. Estética de carteles de feria.">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#2438c9;--papel:#fff;--tinta:#14123a;--amarillo:#ffe500;--rosa:#ff5fb4;--verde:#7dff6a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:#fff;font:500 16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,.precio{font-family:"Bagel Fat One",Impact,sans-serif;font-weight:400;margin:0}
+.cinta{overflow:hidden;white-space:nowrap;background:var(--tinta);color:var(--verde);padding:8px 0;font-weight:800}
+.cinta span{display:inline-block;padding-left:100%;animation:corre 28s linear infinite}
+@keyframes corre{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.cinta span{animation:none;padding-left:12px}}
+header,main,footer{max-width:960px;margin:auto;padding:24px 16px}
+h1{font-size:clamp(3rem,12vw,6.5rem);line-height:.95;color:var(--amarillo);text-shadow:5px 5px 0 var(--tinta)}
+main{display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+article{background:var(--papel);color:var(--tinta);padding:14px;box-shadow:8px 8px 0 var(--tinta);display:flex;flex-direction:column;gap:8px}
+article:nth-child(3n+2){background:var(--amarillo)}
+article:nth-child(3n){background:var(--rosa)}
+.foto{aspect-ratio:1;border:3px solid var(--tinta);background:#e9ecff;display:grid;place-items:center;font-size:6rem;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+h2{font-size:1.8rem;line-height:1.05}
+p{margin:0}
+.precio{font-size:1.5rem}
+input{font:800 1rem Nunito,sans-serif;padding:10px;border:3px solid var(--tinta);min-width:0;width:100%}
+.panel{max-width:928px;margin:0 auto 8px;background:#fff;color:var(--tinta);padding:14px;border:4px dashed var(--tinta);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}.fila input{width:130px}
+[hidden]{display:none!important}
+.sello{display:inline-block;border:5px double var(--rosa);color:var(--rosa);padding:4px 14px;transform:rotate(-6deg);font:400 1.6rem "Bagel Fat One",Impact,sans-serif}
+button{margin-top:auto;font:800 1rem Nunito,sans-serif;background:var(--tinta);color:#fff;border:0;padding:12px;cursor:pointer}
+button:focus-visible{outline:4px dashed var(--tinta);outline-offset:3px}
+#aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--verde);color:var(--tinta);padding:14px;font-weight:800;border:3px solid var(--tinta)}
+#aviso:empty{display:none}
+.estado{align-self:flex-start;border:3px solid var(--tinta);background:#fff;padding:2px 8px;font-weight:800}
+svg{width:100%;height:110px;background:var(--tinta);display:block}
+line{stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sube{color:#08752b}.baja{color:#c40f2f}.precio{background:#fff;padding:2px 8px}
+dl{display:grid;grid-template-columns:auto auto;gap:2px 8px;margin:0;font-variant-numeric:tabular-nums}
+dd{margin:0;text-align:right;font-weight:800}
+</style>
+</head>
+<body>
+<div class="cinta" aria-hidden="true"><span id="cinta"></span></div>
+<header>
+<h1>La Feria del Humo</h1>
+<p class="sello">100% falso, certificado por nadie</p>
+<p>Memecoins frescas, recién inventadas. Cero utilidad, cero respaldo, mucha fe. Todo es ficticio: acá no se compra ni se vende nada de verdad.</p>
+</header>
+<section class="panel" id="entrar"><input id="usuario" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" maxlength="20"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><button id="login">Entrar</button><button id="registro">Crear cuenta</button></section>
+<section class="panel" id="cuenta" hidden><strong id="saldo"></strong><button id="salir">Salir</button></section>
+<section class="panel" id="owner" hidden><h2>Banco Central del Humo</h2><div id="precios" class="fila"></div><div id="usuarios" class="fila"></div></section>
+<main id="puestos"></main>
+<footer><p>Esto no es consejo financiero. Ni siquiera es un consejo.</p></footer>
+<div id="aviso" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Completá con los datos de tu proyecto (Project Settings > API). Usá la clave anon, NUNCA la service_role.
+const URL_SB="https://TU-PROYECTO.supabase.co", CLAVE="TU_CLAVE_ANON";
+const $=id=>document.getElementById(id);
+const fmt=v=>"H$"+Number(v).toLocaleString("es-UY",{maximumFractionDigits:2});
+let db,reloj,usuario=null;
+function avisar(t){$("aviso").textContent=t;clearTimeout(reloj);reloj=setTimeout(()=>$("aviso").textContent="",4000)}
+function nodo(tag,texto){const e=document.createElement(tag);if(texto)e.textContent=texto;return e}
+async function accion(nombre,datos,ok){const{error}=await db.rpc(nombre,datos);avisar(error?error.message:ok);cargar()}
+
+const SUMINISTRO=1e6; // monedas en circulación (ficticio), para la capitalización
+const ESTADOS={alcista:"🐂 Mercado alcista",bajista:"🐻 Mercado bajista",estable:"😴 Mercado estable",subida:"🚀 Subida repentina",crash:"💥 Crash",recuperacion:"🩹 Recuperación"};
+const pct=(a,b)=>Math.abs((a/b-1)*100).toFixed(1)+"%";
+function grafico(svg,v,m){
+ if(v.length<2){svg.innerHTML='<text x="150" y="55" fill="#fff" text-anchor="middle">Esperando movimientos…</text>';return}
+ const min=Math.min(...v),rango=Math.max(...v)-min||1,x=i=>4+i*292/(v.length-1),y=n=>94-(n-min)/rango*88;
+ svg.innerHTML=v.slice(1).map((n,i)=>`<line x1="${x(i)}" y1="${y(v[i])}" x2="${x(i+1)}" y2="${y(n)}" stroke="${n>=v[i]?"#7dff6a":"#ff4d5e"}"/>`).join("");
+ svg.setAttribute("aria-label",`Historial de ${m.nombre}: de ${fmt(v[0])} a ${fmt(v.at(-1))}`);
+}
+
+async function cargar(){
+ const{data:ms,error}=await db.from("monedas").select("*").order("id");
+ if(error)return avisar(error.message);
+ let yo=null,tengo={},perfiles=[];
+ if(usuario){
+  const[p,t]=await Promise.all([db.from("perfiles").select("*").order("apodo"),db.from("tenencias").select("*")]);
+  perfiles=p.data||[];yo=perfiles.find(x=>x.id===usuario.id);
+  (t.data||[]).forEach(x=>tengo[x.moneda]=Number(x.cantidad));
+ }
+ $("entrar").hidden=!!usuario;$("cuenta").hidden=!usuario;$("owner").hidden=!yo?.es_owner;
+ $("saldo").textContent=yo?`${yo.apodo}, tenés ${fmt(yo.saldo)} de mentira`:"";
+ ms.forEach(m=>{
+  const precio=m.plata/m.stock,serie=(m.serie||[]).map(Number);
+  let a=$("m-"+m.id);
+  if(!a){
+   a=nodo("article");a.id="m-"+m.id;
+   a.innerHTML=`<div class="foto"><img alt=""></div><h2></h2><p class="desc"></p><strong class="estado"></strong><p class="precio"></p><svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img"></svg><dl></dl><p class="tengo"></p><input type="number" min="1" value="100" aria-label="Humos a gastar"><button class="c">Comprar humo</button><button class="v">Vender todo</button>`;
+   const img=a.querySelector("img");img.onerror=()=>img.replaceWith(m.emoji);img.src=m.img;img.alt="Meme de "+m.nombre;
+   a.querySelector("h2").textContent=`${m.nombre} $${m.id}`;a.querySelector(".desc").textContent=m.descripcion;
+   a.querySelector(".c").onclick=()=>usuario?accion("comprar",{p_moneda:m.id,p_monto:Number(a.querySelector("input").value)},"Compraste humo. El precio subió."):avisar("Primero entrá a tu cuenta");
+   a.querySelector(".v").onclick=()=>usuario?accion("vender",{p_moneda:m.id},"Vendido. El precio bajó."):avisar("Primero entrá a tu cuenta");
+   $("puestos").append(a);
+  }
+  const antes=serie.at(-2)||precio,p=a.querySelector(".precio");
+  p.textContent=`${fmt(precio)} ${precio>=antes?"▲":"▼"} ${pct(precio,antes)}`;p.className="precio "+(precio>=antes?"sube":"baja");
+  a.querySelector(".estado").textContent=ESTADOS[m.mercado]||ESTADOS.estable;
+  grafico(a.querySelector("svg"),serie,m);
+  const ref=Number(m.ref24)||precio,dif=precio-ref,signo=dif>=0?"+":"−";
+  const datos=[["Precio actual",fmt(precio)],["Máximo histórico",fmt(m.maximo??precio)],["Mínimo histórico",fmt(m.minimo??precio)],["Cambio en 24 h",signo+fmt(Math.abs(dif))],["Porcentaje en 24 h",signo+pct(precio,ref),dif>=0?"sube":"baja"],["Capitalización",fmt(precio*SUMINISTRO)],["Volumen total",fmt(m.volumen||0)]];
+  a.querySelector("dl").replaceChildren(...datos.flatMap(([k,v,c])=>{const d=nodo("dd",v);if(c)d.className=c;return[nodo("dt",k),d]}));
+  const q=tengo[m.id]||0;
+  a.querySelector(".tengo").textContent=q?`Tenés ${q.toLocaleString("es-UY")}, si vendés cobrás ${fmt(m.plata*q/(Number(m.stock)+q))}`:"No tenés ninguna";
+ });
+ $("cinta").textContent=ms.map(m=>`$${m.id} ${fmt(m.plata/m.stock)}`).join("     ")+"     Última hora: el billete sigue siendo falso";
+ if(yo?.es_owner&&$("precios").children.length!==ms.length){
+  $("precios").replaceChildren(...ms.map(m=>{
+   const f=nodo("div");f.className="fila";
+   const i=nodo("input");i.type="number";i.min="1";i.max="90";i.value="20";i.setAttribute("aria-label","Porcentaje para "+m.nombre);
+   const sube=nodo("button","Subir %"),baja=nodo("button","Bajar %");
+   const mover=s=>accion("mover_precio",{p_moneda:m.id,p_pct:s*Math.abs(Number(i.value))},m.nombre+": precio manipulado con éxito");
+   sube.onclick=()=>mover(1);baja.onclick=()=>mover(-1);
+   f.append(nodo("strong",m.nombre),i,sube,baja);return f;
+  }));
+ }
+ const firma=JSON.stringify(perfiles.map(u=>[u.id,u.saldo]));
+ if(yo?.es_owner&&firma!==$("usuarios").dataset.firma&&!$("usuarios").contains(document.activeElement)){
+  $("usuarios").dataset.firma=firma;
+  $("usuarios").replaceChildren(...perfiles.map(u=>{
+   const f=nodo("div");f.className="fila";
+   const i=nodo("input");i.type="number";i.min="1";i.value="100";i.setAttribute("aria-label","Monto");
+   const dar=nodo("button","Dar"),quitar=nodo("button","Quitar");
+   const mover=s=>accion("ajustar",{p_usuario:u.id,p_monto:s*Math.abs(Number(i.value))},"Listo, banquero.");
+   dar.onclick=()=>mover(1);quitar.onclick=()=>mover(-1);
+   f.append(nodo("strong",`${u.apodo}: ${fmt(u.saldo)}`),i,dar,quitar);return f;
+  }));
+ }
+}
+
+if(URL_SB.includes("TU-PROYECTO"))avisar("Falta poner la URL y la clave de Supabase en el archivo");
+else{
+ db=supabase.createClient(URL_SB,CLAVE);
+ // Supabase pide un correo: lo armamos por detrás con el usuario.
+ const cred=()=>{const u=$("usuario").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u)){avisar("Usuario: de 3 a 20 letras, números o _");return null}return{email:u+"@feriadelhumo.app",password:$("clave").value}};
+ $("login").onclick=async()=>{const c=cred();if(!c)return;const{error}=await db.auth.signInWithPassword(c);if(error)avisar("Usuario o contraseña incorrectos")};
+ $("registro").onclick=async()=>{const c=cred();if(!c)return;const{data,error}=await db.auth.signUp(c);avisar(error?(error.code==="user_already_exists"?"Ese usuario ya existe":error.message):data.session?"Cuenta creada":"Desactivá Confirm email en Supabase")};
+ $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren();delete $("usuarios").dataset.firma;$("precios").replaceChildren()};
+ db.auth.onAuthStateChange((_,s)=>{usuario=s?.user||null;setTimeout(cargar,0)});
+ // Cada 20 s: pide al servidor que mueva el mercado y redibuja. El servidor limita la frecuencia.
+ const latido=async()=>{const{error}=await db.rpc("tick");if(error)avisar(error.message);await cargar();setTimeout(latido,20000)};
+ latido();
+}
+</script>
+</body>
+</html>
