@@ -35,6 +35,12 @@ button{margin-top:auto;font:800 1rem Nunito,sans-serif;background:var(--tinta);c
 button:focus-visible{outline:4px dashed var(--tinta);outline-offset:3px}
 #aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--verde);color:var(--tinta);padding:14px;font-weight:800;border:3px solid var(--tinta)}
 #aviso:empty{display:none}
+.estado{align-self:flex-start;border:3px solid var(--tinta);background:#fff;padding:2px 8px;font-weight:800}
+svg{width:100%;height:110px;background:var(--tinta);display:block}
+line{stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sube{color:#08752b}.baja{color:#c40f2f}.precio{background:#fff;padding:2px 8px}
+dl{display:grid;grid-template-columns:auto auto;gap:2px 8px;margin:0;font-variant-numeric:tabular-nums}
+dd{margin:0;text-align:right;font-weight:800}
 </style>
 </head>
 <body>
@@ -53,13 +59,23 @@ button:focus-visible{outline:4px dashed var(--tinta);outline-offset:3px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Completá con los datos de tu proyecto (Project Settings > API). Usá la clave anon, NUNCA la service_role.
-const URL_SB="https://ktlknazqbjngsfkrmjmi.supabase.co", CLAVE="sb_publishable_6kkOX2XGVoyhW5KBqXfeDw_LoJUCll-";
+const URL_SB="https://TU-PROYECTO.supabase.co", CLAVE="TU_CLAVE_ANON";
 const $=id=>document.getElementById(id);
 const fmt=v=>"H$"+Number(v).toLocaleString("es-UY",{maximumFractionDigits:2});
 let db,reloj,usuario=null;
 function avisar(t){$("aviso").textContent=t;clearTimeout(reloj);reloj=setTimeout(()=>$("aviso").textContent="",4000)}
 function nodo(tag,texto){const e=document.createElement(tag);if(texto)e.textContent=texto;return e}
 async function accion(nombre,datos,ok){const{error}=await db.rpc(nombre,datos);avisar(error?error.message:ok);cargar()}
+
+const SUMINISTRO=1e6; // monedas en circulación (ficticio), para la capitalización
+const ESTADOS={alcista:"🐂 Mercado alcista",bajista:"🐻 Mercado bajista",estable:"😴 Mercado estable",subida:"🚀 Subida repentina",crash:"💥 Crash",recuperacion:"🩹 Recuperación"};
+const pct=(a,b)=>Math.abs((a/b-1)*100).toFixed(1)+"%";
+function grafico(svg,v,m){
+ if(v.length<2){svg.innerHTML='<text x="150" y="55" fill="#fff" text-anchor="middle">Esperando movimientos…</text>';return}
+ const min=Math.min(...v),rango=Math.max(...v)-min||1,x=i=>4+i*292/(v.length-1),y=n=>94-(n-min)/rango*88;
+ svg.innerHTML=v.slice(1).map((n,i)=>`<line x1="${x(i)}" y1="${y(v[i])}" x2="${x(i+1)}" y2="${y(n)}" stroke="${n>=v[i]?"#7dff6a":"#ff4d5e"}"/>`).join("");
+ svg.setAttribute("aria-label",`Historial de ${m.nombre}: de ${fmt(v[0])} a ${fmt(v.at(-1))}`);
+}
 
 async function cargar(){
  const{data:ms,error}=await db.from("monedas").select("*").order("id");
@@ -73,18 +89,24 @@ async function cargar(){
  $("entrar").hidden=!!usuario;$("cuenta").hidden=!usuario;$("owner").hidden=!yo?.es_owner;
  $("saldo").textContent=yo?`${yo.apodo}, tenés ${fmt(yo.saldo)} de mentira`:"";
  ms.forEach(m=>{
-  const precio=m.plata/m.stock,cambio=m.anterior?(precio/m.anterior-1)*100:0;
+  const precio=m.plata/m.stock,serie=(m.serie||[]).map(Number);
   let a=$("m-"+m.id);
   if(!a){
    a=nodo("article");a.id="m-"+m.id;
-   a.innerHTML=`<div class="foto"><img alt=""></div><h2></h2><p class="desc"></p><p class="precio"></p><p class="tengo"></p><input type="number" min="1" value="100" aria-label="Humos a gastar"><button class="c">Comprar humo</button><button class="v">Vender todo</button>`;
+   a.innerHTML=`<div class="foto"><img alt=""></div><h2></h2><p class="desc"></p><strong class="estado"></strong><p class="precio"></p><svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img"></svg><dl></dl><p class="tengo"></p><input type="number" min="1" value="100" aria-label="Humos a gastar"><button class="c">Comprar humo</button><button class="v">Vender todo</button>`;
    const img=a.querySelector("img");img.onerror=()=>img.replaceWith(m.emoji);img.src=m.img;img.alt="Meme de "+m.nombre;
    a.querySelector("h2").textContent=`${m.nombre} $${m.id}`;a.querySelector(".desc").textContent=m.descripcion;
    a.querySelector(".c").onclick=()=>usuario?accion("comprar",{p_moneda:m.id,p_monto:Number(a.querySelector("input").value)},"Compraste humo. El precio subió."):avisar("Primero entrá a tu cuenta");
    a.querySelector(".v").onclick=()=>usuario?accion("vender",{p_moneda:m.id},"Vendido. El precio bajó."):avisar("Primero entrá a tu cuenta");
    $("puestos").append(a);
   }
-  a.querySelector(".precio").textContent=`${fmt(precio)} ${cambio>=0?"▲":"▼"} ${Math.abs(cambio).toFixed(1)}%`;
+  const antes=serie.at(-2)||precio,p=a.querySelector(".precio");
+  p.textContent=`${fmt(precio)} ${precio>=antes?"▲":"▼"} ${pct(precio,antes)}`;p.className="precio "+(precio>=antes?"sube":"baja");
+  a.querySelector(".estado").textContent=ESTADOS[m.mercado]||ESTADOS.estable;
+  grafico(a.querySelector("svg"),serie,m);
+  const ref=Number(m.ref24)||precio,dif=precio-ref,signo=dif>=0?"+":"−";
+  const datos=[["Precio actual",fmt(precio)],["Máximo histórico",fmt(m.maximo??precio)],["Mínimo histórico",fmt(m.minimo??precio)],["Cambio en 24 h",signo+fmt(Math.abs(dif))],["Porcentaje en 24 h",signo+pct(precio,ref),dif>=0?"sube":"baja"],["Capitalización",fmt(precio*SUMINISTRO)],["Volumen total",fmt(m.volumen||0)]];
+  a.querySelector("dl").replaceChildren(...datos.flatMap(([k,v,c])=>{const d=nodo("dd",v);if(c)d.className=c;return[nodo("dt",k),d]}));
   const q=tengo[m.id]||0;
   a.querySelector(".tengo").textContent=q?`Tenés ${q.toLocaleString("es-UY")}, si vendés cobrás ${fmt(m.plata*q/(Number(m.stock)+q))}`:"No tenés ninguna";
  });
@@ -99,7 +121,9 @@ async function cargar(){
    f.append(nodo("strong",m.nombre),i,sube,baja);return f;
   }));
  }
- if(yo?.es_owner&&!$("usuarios").contains(document.activeElement)){
+ const firma=JSON.stringify(perfiles.map(u=>[u.id,u.saldo]));
+ if(yo?.es_owner&&firma!==$("usuarios").dataset.firma&&!$("usuarios").contains(document.activeElement)){
+  $("usuarios").dataset.firma=firma;
   $("usuarios").replaceChildren(...perfiles.map(u=>{
    const f=nodo("div");f.className="fila";
    const i=nodo("input");i.type="number";i.min="1";i.value="100";i.setAttribute("aria-label","Monto");
@@ -118,9 +142,11 @@ else{
  const cred=()=>{const u=$("usuario").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u)){avisar("Usuario: de 3 a 20 letras, números o _");return null}return{email:u+"@feriadelhumo.app",password:$("clave").value}};
  $("login").onclick=async()=>{const c=cred();if(!c)return;const{error}=await db.auth.signInWithPassword(c);if(error)avisar("Usuario o contraseña incorrectos")};
  $("registro").onclick=async()=>{const c=cred();if(!c)return;const{data,error}=await db.auth.signUp(c);avisar(error?(error.code==="user_already_exists"?"Ese usuario ya existe":error.message):data.session?"Cuenta creada":"Desactivá Confirm email en Supabase")};
- $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren();$("precios").replaceChildren()};
+ $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren();delete $("usuarios").dataset.firma;$("precios").replaceChildren()};
  db.auth.onAuthStateChange((_,s)=>{usuario=s?.user||null;setTimeout(cargar,0)});
- db.channel("m").on("postgres_changes",{event:"*",schema:"public",table:"monedas"},cargar).subscribe();
+ // Cada 3 s: pide al servidor que mueva el mercado y redibuja. El servidor limita la frecuencia.
+ const latido=async()=>{const{error}=await db.rpc("tick");if(error)avisar(error.message);await cargar();setTimeout(latido,3000)};
+ latido();
 }
 </script>
 </body>
