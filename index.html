@@ -187,7 +187,7 @@ else{
  $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren();delete $("usuarios").dataset.firma;$("precios").replaceChildren()};
  db.auth.onAuthStateChange((_,s)=>{usuario=s?.user||null;setTimeout(cargar,0)});
  // Cada 20 s: pide al servidor que mueva el mercado y redibuja. El servidor limita la frecuencia.
- const latido=async()=>{const{error}=await db.rpc("tick");if(error)avisar(error.message);await cargar();setTimeout(latido,20000)};
+ const latido=async()=>{const{error}=await db.rpc("tick");if(error)avisar(error.message);await cargar();setTimeout(latido,3000)};
  $("ofrecer").onclick=()=>accion("ofrecer",{p_para:$("para").value,p_doy:$("doy").value,p_doy_cant:Number($("doycant").value),p_pido:$("pido").value,p_pido_cant:Number($("pidocant").value)},"Oferta enviada");
  latido();
 }
