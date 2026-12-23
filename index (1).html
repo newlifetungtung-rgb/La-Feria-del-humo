@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Feria del Humo</title>
+<meta name="claude:search" content="Catálogo paródico de memecoins inventadas, con precios que se mueven y un botón para comprar de mentira. Estética gamer oscura.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0c0a1d;--panel:#16132e;--alto:#201c40;--linea:#332d5f;--texto:#eeecfa;--suave:#a19cc6;--violeta:#7c4dff;--cian:#2ee6f6;--oro:#ffc857;--sube:#3ee6a0;--baja:#ff5c7a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo) radial-gradient(900px 420px at 50% 0,#2a1b6180,transparent) no-repeat;color:var(--texto);font:500 15px/1.5 Manrope,system-ui,sans-serif}
+h1,h2,.precio,.sello,button,.cinta{font-family:"Chakra Petch",system-ui,sans-serif}
+h1,h2,p{margin:0}
+.cinta{overflow:hidden;white-space:nowrap;background:#080714;color:var(--cian);border-bottom:1px solid var(--linea);padding:8px 0;font-weight:600}
+.cinta span{display:inline-block;padding-left:100%;white-space:pre;animation:corre 28s linear infinite}
+@keyframes corre{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.cinta span{animation:none;padding-left:12px}}
+header,main,footer{max-width:1080px;margin:auto;padding:24px 16px}
+header{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-top:40px}
+h1{font-size:clamp(2.6rem,9vw,4.8rem);font-weight:700;line-height:1;text-shadow:0 0 28px #7c4dffaa}
+header p{max-width:62ch;color:var(--suave)}
+header .sello{color:var(--oro);border:1px solid #ffc85766;background:#ffc85714;padding:3px 12px;font-weight:600}
+main{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+article{--corte:18px;background:linear-gradient(var(--alto),var(--panel) 45%);border-top:3px solid var(--violeta);padding:16px;display:flex;flex-direction:column;gap:10px;clip-path:polygon(0 0,calc(100% - var(--corte)) 0,100% var(--corte),100% 100%,var(--corte) 100%,0 calc(100% - var(--corte)))}
+.foto{aspect-ratio:1;border:1px solid var(--linea);background:#080714;display:grid;place-items:center;font-size:6rem;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+h2{font-size:1.45rem;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.desc,.tengo,dt{color:var(--suave)}
+.estado{align-self:flex-start;background:#ffffff0d;border:1px solid var(--linea);border-radius:4px;padding:2px 10px;font-size:.85rem}
+.precio{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sube{color:var(--sube)}.baja{color:var(--baja)}
+svg{width:100%;height:110px;background:#080714;border:1px solid var(--linea);display:block;font-size:14px}
+line{stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+dl{display:grid;grid-template-columns:auto auto;margin:0;font-size:.88rem;font-variant-numeric:tabular-nums}
+dt,dd{margin:0;padding:4px 0;border-bottom:1px solid #332d5f80}
+dd{text-align:right;font-weight:800}
+input{font:600 1rem Manrope,system-ui,sans-serif;padding:10px 12px;background:#080714;color:var(--texto);border:1px solid var(--linea);border-radius:4px;min-width:0;width:100%}
+select{font:600 1rem Manrope,system-ui,sans-serif;padding:10px;background:#080714;color:var(--texto);border:1px solid var(--linea);border-radius:4px}
+#trueques h2{width:100%}#trueques .fila span{width:44px}#ofertas{flex-direction:column;align-items:stretch}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
+button{margin-top:auto;font-size:1rem;font-weight:700;background:var(--violeta);color:#fff;border:1px solid var(--violeta);border-radius:4px;padding:10px 18px;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+.v,#registro,#salir{background:transparent;color:var(--texto)}
+.panel{max-width:1048px;margin:0 16px 8px;background:var(--panel);border:1px solid var(--linea);border-left:3px solid var(--cian);padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(min-width:1080px){.panel{margin-inline:auto}}
+#entrar input{flex:1 1 200px;width:auto}
+#cuenta{justify-content:space-between}
+#saldo{color:var(--oro);font-size:1.05rem}
+#owner{border-left-color:var(--oro)}#owner h2{width:100%;color:var(--oro)}
+#precios,#usuarios{flex-direction:column;align-items:stretch}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}.fila input{width:110px}.fila strong{flex:1 1 160px}
+[hidden]{display:none!important}
+footer{color:var(--suave);text-align:center}
+#aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--alto);border:1px solid var(--cian);box-shadow:0 8px 30px #000a;padding:14px;font-weight:800;border-radius:4px}
+#aviso:empty{display:none}
+</style>
+</head>
+<body>
+<div class="cinta" aria-hidden="true"><span id="cinta"></span></div>
+<header>
+<h1>La Feria del Humo</h1>
+<p class="sello">100% falso, certificado por nadie</p>
+<p>Memecoins frescas, recién inventadas. Cero utilidad, cero respaldo, mucha fe. Todo es ficticio: acá no se compra ni se vende nada de verdad.</p>
+</header>
+<section class="panel" id="entrar"><input id="usuario" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" maxlength="20"><input id="clave" type="password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><button id="login">Entrar</button><button id="registro">Crear cuenta</button></section>
+<section class="panel" id="cuenta" hidden><strong id="saldo"></strong><button id="salir">Salir</button></section>
+<section class="panel" id="owner" hidden><h2>Banco Central del Humo</h2><div id="precios" class="fila"></div><div id="usuarios" class="fila"></div></section>
+<section class="panel" id="trueques" hidden><h2>Intercambios</h2>
+<div class="fila"><input id="para" placeholder="Usuario" aria-label="Usuario que recibe la oferta" autocapitalize="none" maxlength="20"></div>
+<div class="fila"><span>Doy</span><input id="doycant" type="number" min="0.01" step="any" aria-label="Cantidad que doy" placeholder="Cantidad"><select id="doy" aria-label="Qué doy"></select></div>
+<div class="fila"><span>Pido</span><input id="pidocant" type="number" min="0.01" step="any" aria-label="Cantidad que pido" placeholder="Cantidad"><select id="pido" aria-label="Qué pido"></select></div>
+<button id="ofrecer">Enviar oferta</button><div id="ofertas" class="fila"></div></section>
+<main id="puestos"></main>
+<footer><p>Esto no es consejo financiero. Ni siquiera es un consejo.</p></footer>
+<div id="aviso" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Completá con los datos de tu proyecto (Project Settings > API). Usá la clave anon, NUNCA la service_role.
+const URL_SB="https://ktlknazqbjngsfkrmjmi.supabase.co", CLAVE="sb_publishable_6kkOX2XGVoyhW5KBqXfeDw_LoJUCll-";
+const $=id=>document.getElementById(id);
+const fmt=v=>"H$"+Number(v).toLocaleString("es-UY",{maximumFractionDigits:2});
+let db,reloj,usuario=null;
+function avisar(t){$("aviso").textContent=t;clearTimeout(reloj);reloj=setTimeout(()=>$("aviso").textContent="",4000)}
+function nodo(tag,texto){const e=document.createElement(tag);if(texto)e.textContent=texto;return e}
+async function accion(nombre,datos,ok){const{error}=await db.rpc(nombre,datos);avisar(error?error.message:ok);cargar()}
+
+const SUMINISTRO=1e6; // monedas en circulación (ficticio), para la capitalización
+const ESTADOS={alcista:"🐂 Mercado alcista",bajista:"🐻 Mercado bajista",estable:"😴 Mercado estable",subida:"🚀 Subida repentina",crash:"💥 Crash",recuperacion:"🩹 Recuperación"};
+const pct=(a,b)=>Math.abs((a/b-1)*100).toFixed(1)+"%";
+function grafico(svg,v,m){
+ if(v.length<2){svg.innerHTML='<text x="150" y="55" fill="#fff" text-anchor="middle">Esperando movimientos…</text>';return}
+ const min=Math.min(...v),rango=Math.max(...v)-min||1,x=i=>4+i*292/(v.length-1),y=n=>94-(n-min)/rango*88;
+ svg.innerHTML=v.slice(1).map((n,i)=>`<line x1="${x(i)}" y1="${y(v[i])}" x2="${x(i+1)}" y2="${y(n)}" stroke="${n>=v[i]?"#7dff6a":"#ff4d5e"}"/>`).join("");
+ svg.setAttribute("aria-label",`Historial de ${m.nombre}: de ${fmt(v[0])} a ${fmt(v.at(-1))}`);
+}
+
+async function cargar(){
+ const{data:ms,error}=await db.from("monedas").select("*").order("id");
+ if(error)return avisar(error.message);
+ let yo=null,tengo={},perfiles=[];
+ if(usuario){
+  const[p,t]=await Promise.all([db.from("perfiles").select("*").order("apodo"),db.from("tenencias").select("*")]);
+  perfiles=p.data||[];yo=perfiles.find(x=>x.id===usuario.id);
+  (t.data||[]).forEach(x=>tengo[x.moneda]=Number(x.cantidad));
+ }
+ $("entrar").hidden=!!usuario;$("cuenta").hidden=!usuario;$("owner").hidden=!yo?.es_owner;
+ $("saldo").textContent=yo?`${yo.apodo}, tenés ${fmt(yo.saldo)} de mentira`:"";
+ ms.forEach(m=>{
+  const precio=m.plata/m.stock,serie=(m.serie||[]).map(Number);
+  let a=$("m-"+m.id);
+  if(!a){
+   a=nodo("article");a.id="m-"+m.id;
+   a.innerHTML=`<div class="foto"><img alt=""></div><h2></h2><p class="desc"></p><strong class="estado"></strong><p class="precio"></p><svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img"></svg><dl></dl><p class="tengo"></p><input type="number" min="1" value="100" aria-label="Humos a gastar"><button class="c">Comprar humo</button><button class="v">Vender todo</button>`;
+   const img=a.querySelector("img");img.onerror=()=>img.replaceWith(m.emoji);img.src=m.img;img.alt="Meme de "+m.nombre;
+   a.querySelector("h2").textContent=`${m.nombre} $${m.id}`;a.querySelector(".desc").textContent=m.descripcion;
+   a.querySelector(".c").onclick=()=>usuario?accion("comprar",{p_moneda:m.id,p_monto:Number(a.querySelector("input").value)},"Compraste humo. El precio subió."):avisar("Primero entrá a tu cuenta");
+   a.querySelector(".v").onclick=()=>usuario?accion("vender",{p_moneda:m.id},"Vendido. El precio bajó."):avisar("Primero entrá a tu cuenta");
+   $("puestos").append(a);
+  }
+  const antes=serie.at(-2)||precio,p=a.querySelector(".precio");
+  p.textContent=`${fmt(precio)} ${precio>=antes?"▲":"▼"} ${pct(precio,antes)}`;p.className="precio "+(precio>=antes?"sube":"baja");
+  a.querySelector(".estado").textContent=ESTADOS[m.mercado]||ESTADOS.estable;
+  grafico(a.querySelector("svg"),serie,m);
+  const ref=Number(m.ref24)||precio,dif=precio-ref,signo=dif>=0?"+":"−";
+  const datos=[["Precio actual",fmt(precio)],["Máximo histórico",fmt(m.maximo??precio)],["Mínimo histórico",fmt(m.minimo??precio)],["Cambio en 24 h",signo+fmt(Math.abs(dif))],["Porcentaje en 24 h",signo+pct(precio,ref),dif>=0?"sube":"baja"],["Capitalización",fmt(precio*SUMINISTRO)],["Volumen total",fmt(m.volumen||0)]];
+  a.querySelector("dl").replaceChildren(...datos.flatMap(([k,v,c])=>{const d=nodo("dd",v);if(c)d.className=c;return[nodo("dt",k),d]}));
+  const q=tengo[m.id]||0;
+  a.querySelector(".tengo").textContent=q?`Tenés ${q.toLocaleString("es-UY")}, si vendés cobrás ${fmt(m.plata*q/(Number(m.stock)+q))}`:"No tenés ninguna";
+ });
+ $("cinta").textContent=ms.map(m=>`$${m.id} ${fmt(m.plata/m.stock)}`).join("     ")+"     Última hora: el billete sigue siendo falso";
+ if(yo?.es_owner&&$("precios").children.length!==ms.length){
+  $("precios").replaceChildren(...ms.map(m=>{
+   const f=nodo("div");f.className="fila";
+   const i=nodo("input");i.type="number";i.min="1";i.max="90";i.value="20";i.setAttribute("aria-label","Porcentaje para "+m.nombre);
+   const sube=nodo("button","Subir %"),baja=nodo("button","Bajar %");
+   const mover=s=>accion("mover_precio",{p_moneda:m.id,p_pct:s*Math.abs(Number(i.value))},m.nombre+": precio manipulado con éxito");
+   sube.onclick=()=>mover(1);baja.onclick=()=>mover(-1);
+   f.append(nodo("strong",m.nombre),i,sube,baja);return f;
+  }));
+ }
+ const firma=JSON.stringify(perfiles.map(u=>[u.id,u.saldo]));
+ if(yo?.es_owner&&firma!==$("usuarios").dataset.firma&&!$("usuarios").contains(document.activeElement)){
+  $("usuarios").dataset.firma=firma;
+  $("usuarios").replaceChildren(...perfiles.map(u=>{
+   const f=nodo("div");f.className="fila";
+   const i=nodo("input");i.type="number";i.min="1";i.value="100";i.setAttribute("aria-label","Monto");
+   const dar=nodo("button","Dar"),quitar=nodo("button","Quitar");
+   const mover=s=>accion("ajustar",{p_usuario:u.id,p_monto:s*Math.abs(Number(i.value))},"Listo, banquero.");
+   dar.onclick=()=>mover(1);quitar.onclick=()=>mover(-1);
+   f.append(nodo("strong",`${u.apodo}: ${fmt(u.saldo)}`),i,dar,quitar);return f;
+  }));
+ }
+
+ cargarTrueques(ms);
+}
+
+async function cargarTrueques(ms){
+ $("trueques").hidden=!usuario;
+ if(!usuario){$("ofertas").replaceChildren();return}
+ if($("doy").children.length!==ms.length+1)["doy","pido"].forEach((id,n)=>{
+  $(id).replaceChildren(new Option("H$",""),...ms.map(m=>new Option("$"+m.id,m.id)));
+  if(n&&ms[0])$(id).value=ms[0].id;
+ });
+ const{data,error}=await db.from("intercambios").select("*").order("id",{ascending:false}).limit(20);
+ if(error)return avisar(error.message);
+ const cosa=(c,id)=>id?`${Number(c).toLocaleString("es-UY")} $${id}`:fmt(c);
+ $("ofertas").replaceChildren(...data.map(o=>{
+  const f=nodo("div"),mia=o.de===usuario.id;f.className="fila";
+  f.append(nodo("strong",mia?`A ${o.a_apodo}: das ${cosa(o.doy_cant,o.doy)} por ${cosa(o.pido_cant,o.pido)}`:`De ${o.de_apodo}: recibís ${cosa(o.doy_cant,o.doy)} por ${cosa(o.pido_cant,o.pido)}`));
+  const boton=(texto,si,ok,clase)=>{const b=nodo("button",texto);if(clase)b.className=clase;b.onclick=()=>accion("responder",{p_id:o.id,p_aceptar:si},ok);f.append(b)};
+  if(o.estado!=="pendiente")f.append(nodo("span",o.estado[0].toUpperCase()+o.estado.slice(1)));
+  else if(mia)boton("Cancelar",false,"Oferta cancelada","v");
+  else{boton("Aceptar",true,"Intercambio hecho");boton("Rechazar",false,"Oferta rechazada","v")}
+  return f;
+ }));
+ if(!data.length)$("ofertas").append(nodo("span","Todavía no hay ofertas."));
+}
+
+if(URL_SB.includes("TU-PROYECTO"))avisar("Falta poner la URL y la clave de Supabase en el archivo");
+else{
+ db=supabase.createClient(URL_SB,CLAVE);
+ // Supabase pide un correo: lo armamos por detrás con el usuario.
+ const cred=()=>{const u=$("usuario").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(u)){avisar("Usuario: de 3 a 20 letras, números o _");return null}return{email:u+"@feriadelhumo.app",password:$("clave").value}};
+ $("login").onclick=async()=>{const c=cred();if(!c)return;const{error}=await db.auth.signInWithPassword(c);if(error)avisar("Usuario o contraseña incorrectos")};
+ $("registro").onclick=async()=>{const c=cred();if(!c)return;const{data,error}=await db.auth.signUp(c);avisar(error?(error.code==="user_already_exists"?"Ese usuario ya existe":error.message):data.session?"Cuenta creada":"Desactivá Confirm email en Supabase")};
+ $("salir").onclick=async()=>{await db.auth.signOut();$("usuarios").replaceChildren();delete $("usuarios").dataset.firma;$("precios").replaceChildren()};
+ db.auth.onAuthStateChange((_,s)=>{usuario=s?.user||null;setTimeout(cargar,0)});
+ // Cada 20 s: pide al servidor que mueva el mercado y redibuja. El servidor limita la frecuencia.
+ const latido=async()=>{const{error}=await db.rpc("tick");if(error)avisar(error.message);await cargar();setTimeout(latido,20000)};
+ $("ofrecer").onclick=()=>accion("ofrecer",{p_para:$("para").value,p_doy:$("doy").value,p_doy_cant:Number($("doycant").value),p_pido:$("pido").value,p_pido_cant:Number($("pidocant").value)},"Oferta enviada");
+ latido();
+}
+</script>
+</body>
+</html>
